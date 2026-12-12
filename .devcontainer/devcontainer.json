@@ -1,0 +1,25 @@
+// GitHub Codespaces setup for every challenge in this repo.
+// One box with Python, Node, Java and Go, so you can read the code, start the
+// apps, and attack them from the terminal. Nothing to install locally.
+{
+  "name": "source-code-review-challenges",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/java:1": { "version": "21" },
+    "ghcr.io/devcontainers/features/go:1": { "version": "1.24" }
+  },
+  "postCreateCommand": "pip install --user -r .devcontainer/requirements.txt",
+  "portsAttributes": {
+    "3000": { "label": "challenge-02 (Next.js)", "onAutoForward": "notify" },
+    "5000": { "label": "challenge-05 (templater)", "onAutoForward": "silent" },
+    "8000": { "label": "challenge-01 (credits API)", "onAutoForward": "silent" },
+    "8080": { "label": "challenge-06 (gatekeeper)", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "silent" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "golang.go"]
+    }
+  }
+}

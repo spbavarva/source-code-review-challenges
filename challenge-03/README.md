@@ -31,9 +31,19 @@ Review the workflow and the project it drives. Decide whether a malicious pull r
 from an untrusted contributor can break out of "just validating a spec" and do something
 the maintainers never intended.
 
+## Hands-on (optional)
+
+GitHub Actions does not run inside a Codespace, but every step in the workflow is
+a plain shell command, so you can replay it by hand:
+
+1. Copy `app/` to a scratch folder (`cp -R challenge-03/app /tmp/pr`). That copy is
+   your pull request.
+2. Change anything in it that an outside contributor could change in a PR.
+3. Run the workflow's commands against it, with fake secrets in the environment the
+   way the workflow provides them (for example `NPM_TOKEN=fake-token`).
 
 > ⚠️ **Spoiler warning:** `simulate/` and `solution.md` contain the answer. The `simulate/`
-> folder is a Dockerized harness that *emulates how GitHub's runner executes this workflow
+> folder is a runnable harness that *emulates how GitHub's runner executes this workflow
 > against a contributor PR* and demonstrates the impact. Try to find the issue by reading
 > `.github/workflows/pr-validate.yml` and `app/` first; only open `simulate/` once you want
 > to confirm your finding.

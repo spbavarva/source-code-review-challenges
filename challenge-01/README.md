@@ -21,4 +21,19 @@ The codebase includes:
 
 Review the source code under `src/` and reason about whether the system correctly enforces usage limits under all conditions.
 
-No environment setup or execution is required. This is a source-code review exercise.
+## Hands-on (optional)
+
+Reading the code is enough to solve this, but you can also attack it yourself.
+In a GitHub Codespace (see the main README) everything below is already installed.
+
+```bash
+cd challenge-01/src
+python3 -m uvicorn app:app --port 8000
+```
+
+In a second terminal (`user-123` starts with 3 credits):
+
+```bash
+curl -H "X-User-Id: user-123" http://127.0.0.1:8000/credits
+```
+
