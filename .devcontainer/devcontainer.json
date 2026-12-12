@@ -12,11 +12,14 @@
   // Installed for the whole machine, not --user: the simulate/run.sh scripts
   // point HOME at a temp folder, which would hide packages in ~/.local.
   "postCreateCommand": "sudo python3 -m pip install --root-user-action=ignore -r .devcontainer/requirements.txt",
+  // Forward the challenge ports on startup. Auto-detection can miss a server
+  // bound to 127.0.0.1, so we forward them explicitly; they stay Private.
+  "forwardPorts": [3000, 5000, 8000, 8080],
   "portsAttributes": {
     "3000": { "label": "challenge-02 (Next.js)", "onAutoForward": "notify" },
     "5000": { "label": "challenge-05 (templater)", "onAutoForward": "silent" },
     "8000": { "label": "challenge-01 (credits API)", "onAutoForward": "silent" },
-    "8080": { "label": "challenge-06 (gatekeeper)", "onAutoForward": "silent" }
+    "8080": { "label": "challenge-06 (gatekeeper)", "onAutoForward": "notify" }
   },
   "otherPortsAttributes": { "onAutoForward": "silent" },
   "customizations": {
