@@ -9,7 +9,9 @@
     "ghcr.io/devcontainers/features/java:1": { "version": "21" },
     "ghcr.io/devcontainers/features/go:1": { "version": "1.24" }
   },
-  "postCreateCommand": "pip install --user -r .devcontainer/requirements.txt",
+  // Installed for the whole machine, not --user: the simulate/run.sh scripts
+  // point HOME at a temp folder, which would hide packages in ~/.local.
+  "postCreateCommand": "sudo python3 -m pip install --root-user-action=ignore -r .devcontainer/requirements.txt",
   "portsAttributes": {
     "3000": { "label": "challenge-02 (Next.js)", "onAutoForward": "notify" },
     "5000": { "label": "challenge-05 (templater)", "onAutoForward": "silent" },
