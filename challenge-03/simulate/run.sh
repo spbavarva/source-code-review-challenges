@@ -13,6 +13,20 @@
 #
 set -euo pipefail
 
+# Wait until a local service answers on PORT (up to 15s). If it dies or never
+# answers, show its log and stop, instead of guessing with a fixed sleep.
+wait_for_port() {
+  local port="$1" pid="$2" log="${3:-}"
+  for _ in $(seq 1 30); do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then return 0; fi
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.5
+  done
+  echo "!! the service on port $port did not start."
+  [ -n "$log" ] && [ -f "$log" ] && { echo "--- its output ---"; cat "$log"; }
+  exit 1
+}
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHALLENGE_ROOT="$(cd "$HERE/.." && pwd)"
 WORK="$(mktemp -d)"
@@ -28,7 +42,7 @@ export EXFIL_SINK="http://127.0.0.1:9999/collect"
 echo "==> starting local exfil listener on 127.0.0.1:9999 (stands in for attacker server)"
 node "$HERE/sink.js" &
 SINK_PID=$!
-sleep 1
+wait_for_port 9999 "$SINK_PID"
 
 echo "==> [actions/checkout ref=pull_request.head.sha] materializing the contributor's PR"
 # Start from the clean base repo...

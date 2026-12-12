@@ -18,6 +18,9 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+In a GitHub Codespace, skip the `git clone`: run `cd challenge-02 && npm install && npm run dev`,
+then open port 3000 from the **Ports** tab (keep it Private).
+
 Demo credentials:
 
 - `ops_admin / vault2026`

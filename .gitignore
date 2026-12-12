@@ -11,3 +11,9 @@ out/
 
 # OS junk
 .DS_Store
+
+# Python
+__pycache__/
+
+# Lab harness output
+.sink-output

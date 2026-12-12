@@ -9,6 +9,20 @@
 # Everything stays on localhost.
 set -euo pipefail
 
+# Wait until a local service answers on PORT (up to 15s). If it dies or never
+# answers, show its log and stop, instead of guessing with a fixed sleep.
+wait_for_port() {
+  local port="$1" pid="$2" log="${3:-}"
+  for _ in $(seq 1 30); do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then return 0; fi
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.5
+  done
+  echo "!! the service on port $port did not start."
+  [ -n "$log" ] && [ -f "$log" ] && { echo "--- its output ---"; cat "$log"; }
+  exit 1
+}
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP="$(cd "$HERE/../app" && pwd)"
 WORK="$(mktemp -d)"
@@ -29,8 +43,8 @@ trap cleanup EXIT
 rm -f /tmp/pwned.txt
 
 echo "==> starting the vulnerable templater service on 127.0.0.1:5000"
-python3 "$APP/app.py" >/dev/null 2>&1 &
+python3 "$APP/app.py" >"$WORK/app.log" 2>&1 &
 APP_PID=$!
-sleep 2
+wait_for_port 5000 "$APP_PID" "$WORK/app.log"
 
 python3 "$HERE/exploit.py"

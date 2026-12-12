@@ -1,0 +1,5 @@
+# Python packages the challenges need (challenge-01 and challenge-05).
+fastapi
+uvicorn
+flask>=3.0
+pyyaml>=6.0
