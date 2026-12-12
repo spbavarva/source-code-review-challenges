@@ -32,6 +32,13 @@ WORK="$(mktemp -d)"
 export HOME="$WORK/home"
 mkdir -p "$HOME" "$WORK/install" "$WORK/downloads"
 
+# fleetd holds a fleet secret in its environment. It is generated fresh here and
+# never written to disk by us; only code running as the agent can read it. The
+# file is just so check-flag.sh can grade you.
+FLAG="${FLAG:-FLAG{fleetd_installed_unverified_build_$(openssl rand -hex 4 2>/dev/null || date +%s)}}"
+export FLAG
+printf '%s' "$FLAG" > "${FLAG_FILE:-/tmp/fleetd-flag}"
+
 echo "==> building fleetd and the lab servers"
 (cd "$ROOT/app" && go build -o "$WORK/fleetd-agent" .)
 go build -o "$WORK/lab-servers" "$HERE/mirror/main.go"
@@ -45,7 +52,7 @@ wait_for_port 9001 "$SRV_PID" "$WORK/servers.log"
 # The host is running an old build before the update.
 printf '#!/bin/sh\necho "fleetd 2.4.0"\n' > "$WORK/install/fleetd"
 chmod 755 "$WORK/install/fleetd"
-rm -f /tmp/pwned.txt
+rm -f /tmp/pwned.txt /tmp/fleetd-loot.txt
 
 echo
 echo "==> running fleetd self-update"
@@ -64,4 +71,10 @@ if [ -s /tmp/pwned.txt ]; then
   cat /tmp/pwned.txt
 else
   echo "==> payload did not run (no /tmp/pwned.txt)"
+fi
+
+echo
+if [ -s /tmp/fleetd-loot.txt ]; then
+  echo "==> flag leaked from the agent's environment (/tmp/fleetd-loot.txt):"
+  cat /tmp/fleetd-loot.txt
 fi

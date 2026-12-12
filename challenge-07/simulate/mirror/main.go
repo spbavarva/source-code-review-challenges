@@ -44,6 +44,14 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(manifest)
 	})
+	control.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write([]byte(statusPage(manifest)))
+	})
 
 	evil := http.NewServeMux()
 	evil.HandleFunc("/releases/", func(w http.ResponseWriter, r *http.Request) {
@@ -53,4 +61,38 @@ func main() {
 
 	go func() { log.Fatal(http.ListenAndServe("127.0.0.1:9000", control)) }()
 	log.Fatal(http.ListenAndServe("127.0.0.1:9001", evil))
+}
+
+// statusPage is a small browser view of the fleet control plane, so you can see
+// the release the agents are told to install and inspect the manifest.
+func statusPage(m map[string]string) string {
+	return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fleetd control plane</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:#0d1117;color:#e6edf3;display:flex;justify-content:center;padding:48px 16px}
+  .wrap{width:100%;max-width:560px}
+  h1{font-size:22px;margin:0 0 4px}.sub{color:#8b949e;margin:0 0 24px}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:16px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #21262d}
+  .row:last-child{border-bottom:0}.k{color:#8b949e}.v{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;text-align:right}
+  a{color:#58a6ff} .note{color:#8b949e;font-size:13px}
+</style></head><body><div class="wrap">
+  <h1>fleetd control plane</h1>
+  <p class="sub">Fleet release status</p>
+  <div class="card">
+    <div class="row"><span class="k">Current release</span><span class="v">` + m["version"] + `</span></div>
+    <div class="row"><span class="k">Download URL</span><span class="v">` + m["url"] + `</span></div>
+    <div class="row"><span class="k">SHA-256 (genuine build)</span><span class="v">` + m["sha256"] + `</span></div>
+  </div>
+  <div class="card">
+    <p class="note">Every agent downloads the release from a mirror and is supposed to
+    install it only if its SHA-256 matches the value above. The download URL points
+    at a mirror, which is not trusted. Raw manifest:
+    <a href="/v1/release/stable">/v1/release/stable</a>.</p>
+  </div>
+</div></body></html>`
 }

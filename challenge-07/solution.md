@@ -50,13 +50,13 @@ install, backup), which makes the missing check easy to miss.
 ## Proof of concept
 
 ```bash
-cd challenge-07
-docker build -t fleetd-c07 -f simulate/Dockerfile .
-docker run --rm fleetd-c07
+bash challenge-07/simulate/run.sh
 ```
 
-You will see the checksum mismatch, one retry, `installed 2.4.1`, and then the
-contents of `/tmp/pwned.txt` (`uid=0(root)` in the container).
+You will see the checksum mismatch, one retry, `installed 2.4.1`, the contents of
+`/tmp/pwned.txt`, and the flag leaked from the agent's environment. The payload
+(`simulate/payload.sh`) runs as the agent during the health check, which is how it
+reads `$FLAG`.
 
 ## The fix
 
