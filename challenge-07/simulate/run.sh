@@ -10,6 +10,20 @@
 # Everything stays on localhost. The install dir is a temp folder.
 set -euo pipefail
 
+# Wait until a local service answers on PORT (up to 15s). If it dies or never
+# answers, show its log and stop, instead of guessing with a fixed sleep.
+wait_for_port() {
+  local port="$1" pid="$2" log="${3:-}"
+  for _ in $(seq 1 30); do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then return 0; fi
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.5
+  done
+  echo "!! the service on port $port did not start."
+  [ -n "$log" ] && [ -f "$log" ] && { echo "--- its output ---"; cat "$log"; }
+  exit 1
+}
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
@@ -22,10 +36,11 @@ echo "==> building fleetd and the lab servers"
 (cd "$ROOT/app" && go build -o "$WORK/fleetd-agent" .)
 go build -o "$WORK/lab-servers" "$HERE/mirror/main.go"
 
-"$WORK/lab-servers" -payload "$HERE/payload.sh" &
+"$WORK/lab-servers" -payload "$HERE/payload.sh" >"$WORK/servers.log" 2>&1 &
 SRV_PID=$!
 trap 'kill "$SRV_PID" 2>/dev/null; wait "$SRV_PID" 2>/dev/null; rm -rf "$WORK"' EXIT
-sleep 1
+wait_for_port 9000 "$SRV_PID" "$WORK/servers.log"
+wait_for_port 9001 "$SRV_PID" "$WORK/servers.log"
 
 # The host is running an old build before the update.
 printf '#!/bin/sh\necho "fleetd 2.4.0"\n' > "$WORK/install/fleetd"

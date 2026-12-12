@@ -14,3 +14,6 @@ out/
 
 # Python
 __pycache__/
+
+# Lab harness output
+.sink-output
