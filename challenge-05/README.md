@@ -51,6 +51,16 @@ curl -s -X POST --data-binary @my-template.yml http://127.0.0.1:5000/templates/i
 The only thing you write is the YAML. If you can make parsing run a command, you
 can have that command read the server's secret and drop it somewhere you can read.
 
+Two things to expect:
+
+- Putting a command as a **value** (for example a widget called `id`) does
+  nothing. It is just stored as text. The command has to be something the parser
+  *executes*, not data it stores.
+- When the exploit works, the response is **HTTP 400** ("template must be a YAML
+  mapping"), not 200. That is fine: the command already ran during parsing,
+  before any validation. The flag will not appear in the HTTP response; read it
+  from the file your command wrote.
+
 ## Hints
 
 Open these one at a time, only if you are stuck.
