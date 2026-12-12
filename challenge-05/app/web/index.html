@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  Templater web UI. NOT part of the review. It just POSTs whatever YAML you type
+  to /templates/import. The bug is in the backend (app.py), not here.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templater</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0d1117; color: #e6edf3;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 48px 16px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #8b949e; margin: 0 0 24px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; }
+  label { display: block; font-size: 13px; color: #8b949e; margin: 0 0 6px; }
+  textarea {
+    width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #30363d;
+    background: #0d1117; color: #e6edf3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+    resize: vertical;
+  }
+  button {
+    margin-top: 14px; padding: 10px 16px; border: 0; border-radius: 8px;
+    background: #238636; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #2ea043; }
+  .out {
+    margin-top: 14px; padding: 12px; border-radius: 8px; background: #0d1117;
+    border: 1px solid #30363d; white-space: pre-wrap; word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Templater</h1>
+  <p class="sub">Upload a YAML report template</p>
+  <div class="card">
+    <label for="yaml">Template (YAML)</label>
+    <textarea id="yaml" rows="12">title: quarterly-overview
+owner: analytics@company.internal
+widgets:
+  - type: line-chart
+    metric: revenue
+    period: 90d</textarea>
+    <button id="btn">Import template</button>
+    <div id="out" class="out hidden"></div>
+  </div>
+</div>
+<script>
+document.getElementById("btn").onclick = async () => {
+  const body = document.getElementById("yaml").value;
+  const out = document.getElementById("out");
+  const res = await fetch("/templates/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-yaml" },
+    body
+  });
+  const text = await res.text();
+  out.classList.remove("hidden");
+  out.textContent = "HTTP " + res.status + "\n" + text;
+};
+</script>
+</body>
+</html>

