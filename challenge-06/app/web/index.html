@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Gatekeeper web UI.
+
+  This file is NOT part of the review. It is a thin front end that calls the
+  API: POST /login to get a token, GET /account with that token. The bug you
+  are looking for is in the backend (TokenService.java), not here.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatekeeper</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0d1117; color: #e6edf3;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 48px 16px;
+  }
+  .wrap { width: 100%; max-width: 440px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #8b949e; margin: 0 0 24px; }
+  .card {
+    background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  label { display: block; font-size: 13px; color: #8b949e; margin: 12px 0 6px; }
+  input, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid #30363d; background: #0d1117; color: #e6edf3;
+    font: inherit;
+  }
+  textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; resize: vertical; }
+  button {
+    margin-top: 16px; width: 100%; padding: 10px 14px; border: 0;
+    border-radius: 8px; background: #238636; color: #fff; font: inherit;
+    font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #2ea043; }
+  button.secondary { background: #21262d; border: 1px solid #30363d; }
+  button.secondary:hover { background: #30363d; }
+  .out {
+    margin-top: 14px; padding: 12px; border-radius: 8px; background: #0d1117;
+    border: 1px solid #30363d; white-space: pre-wrap; word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  }
+  .ok { border-color: #238636; }
+  .bad { border-color: #da3633; }
+  .hint { color: #8b949e; font-size: 12px; margin-top: 8px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: #58a6ff; font-size: 13px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gatekeeper</h1>
+  <p class="sub">Internal accounts portal</p>
+
+  <div class="card" id="loginCard">
+    <strong>Sign in</strong>
+    <label for="u">Username</label>
+    <input id="u" value="alice" autocomplete="off">
+    <label for="p">Password</label>
+    <input id="p" type="password" value="password123">
+    <button id="loginBtn">Sign in</button>
+    <p class="hint">Demo account: alice / password123</p>
+    <div id="loginOut" class="out hidden"></div>
+  </div>
+
+  <div class="card hidden" id="accountCard">
+    <strong>Your account</strong>
+    <div id="accountOut" class="out"></div>
+    <label>Your token (this is what the browser sends on every request)</label>
+    <div id="tokenOut" class="out"></div>
+    <button class="secondary" id="logoutBtn">Sign out</button>
+
+    <details>
+      <summary>Advanced: send a custom token</summary>
+      <p class="hint">
+        Paste any token and call /account with it. Use this to test a token you
+        built yourself. No proxy tool needed.
+      </p>
+      <label for="ct">Token</label>
+      <textarea id="ct" rows="4" placeholder="header.payload.signature"></textarea>
+      <button class="secondary" id="sendBtn">Call /account with this token</button>
+      <div id="customOut" class="out hidden"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+let token = "";
+
+async function doLogin() {
+  const u = document.getElementById("u").value;
+  const p = document.getElementById("p").value;
+  const out = document.getElementById("loginOut");
+  const res = await fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "username=" + encodeURIComponent(u) + "&password=" + encodeURIComponent(p)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    out.className = "out bad"; out.classList.remove("hidden");
+    out.textContent = data.error || "login failed";
+    return;
+  }
+  token = data.token;
+  document.getElementById("loginCard").classList.add("hidden");
+  document.getElementById("accountCard").classList.remove("hidden");
+  document.getElementById("tokenOut").textContent = token;
+  loadAccount(token, document.getElementById("accountOut"));
+}
+
+async function loadAccount(tok, outEl) {
+  const res = await fetch("/account", { headers: { "Authorization": "Bearer " + tok } });
+  const text = await res.text();
+  outEl.className = "out " + (text.includes("ADMIN PANEL") ? "ok" : "");
+  outEl.classList.remove("hidden");
+  outEl.textContent = text.trim();
+}
+
+function logout() {
+  token = "";
+  document.getElementById("accountCard").classList.add("hidden");
+  document.getElementById("loginCard").classList.remove("hidden");
+}
+
+document.getElementById("loginBtn").onclick = doLogin;
+document.getElementById("logoutBtn").onclick = logout;
+document.getElementById("sendBtn").onclick = () => {
+  const ct = document.getElementById("ct").value.trim();
+  loadAccount(ct, document.getElementById("customOut"));
+};
+</script>
+</body>
+</html>

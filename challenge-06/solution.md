@@ -42,14 +42,16 @@ They never need the signing secret. `simulate/forge.sh` builds exactly this.
 ## Proof of concept
 
 ```bash
-cd challenge-06
-docker build -t gatekeeper-c06 -f simulate/Dockerfile .
-docker run --rm gatekeeper-c06
+bash challenge-06/simulate/run.sh
 ```
 
 The harness starts the API, then sends a token with `role: admin` and a fake
-signature. You will see the server return the admin panel, even though no valid
+signature. The server returns the admin panel and the flag, even though no valid
 signature was ever provided.
+
+By hand: log in as `alice`, decode the token with `simulate/workshop.sh decode`,
+change `"role":"user"` to `"role":"admin"`, rebuild it with `workshop.sh forge`,
+and send it to `/account`. The admin panel shows the flag.
 
 ## The fix
 
